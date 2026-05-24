@@ -1,0 +1,481 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Entrementes HB — Dashboard</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css">
+<style>
+  :root {
+    --bg-primary: #ffffff;
+    --bg-secondary: #f5f4f0;
+    --bg-tertiary: #eeece8;
+    --text-primary: #1a1a18;
+    --text-secondary: #5f5e5a;
+    --text-tertiary: #888780;
+    --border: rgba(0,0,0,0.12);
+    --border-md: rgba(0,0,0,0.22);
+    --radius-md: 8px;
+    --radius-lg: 12px;
+    --green: #0F6E56;
+    --green-light: #E1F5EE;
+    --green-dark: #085041;
+    --amber: #BA7517;
+    --amber-light: #FAEEDA;
+    --blue: #185FA5;
+    --blue-light: #E6F1FB;
+    --forest: #3B6D11;
+    --forest-light: #EAF3DE;
+    --red: #A32D2D;
+    --red-light: #FCEBEB;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg-primary: #1e1e1c;
+      --bg-secondary: #28281f;
+      --bg-tertiary: #141412;
+      --text-primary: #f0ede8;
+      --text-secondary: #b4b2a9;
+      --text-tertiary: #888780;
+      --border: rgba(255,255,255,0.1);
+      --border-md: rgba(255,255,255,0.2);
+      --green-light: #0a3326;
+      --amber-light: #3d2800;
+      --blue-light: #0c2540;
+      --forest-light: #1a2e08;
+      --red-light: #2d1010;
+    }
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: var(--bg-tertiary); color: var(--text-primary); font-size: 14px; }
+  .layout { display: flex; height: 100vh; overflow: hidden; }
+  .sidebar { width: 224px; min-width: 224px; background: var(--bg-primary); border-right: 0.5px solid var(--border); display: flex; flex-direction: column; overflow-y: auto; }
+  .logo-area { padding: 20px 20px 16px; border-bottom: 0.5px solid var(--border); }
+  .logo-dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--green); margin-right: 8px; vertical-align: middle; }
+  .logo-name { font-size: 15px; font-weight: 600; color: var(--text-primary); letter-spacing: -0.3px; }
+  .logo-sub { font-size: 11px; color: var(--text-tertiary); margin-top: 3px; }
+  .nav-section { padding: 12px 12px 4px; }
+  .nav-label { font-size: 10px; color: var(--text-tertiary); text-transform: uppercase; letter-spacing: 0.8px; padding: 0 8px; margin-bottom: 4px; }
+  .nav-item { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: var(--radius-md); cursor: pointer; font-size: 13.5px; color: var(--text-secondary); transition: all 0.15s; margin-bottom: 2px; border: none; background: none; width: 100%; text-align: left; }
+  .nav-item:hover { background: var(--bg-secondary); color: var(--text-primary); }
+  .nav-item.active { background: var(--green-light); color: var(--green); font-weight: 600; }
+  .nav-badge { margin-left: auto; background: var(--green); color: #fff; font-size: 10px; padding: 1px 6px; border-radius: 10px; font-weight: 600; }
+  .sidebar-footer { margin-top: auto; padding: 12px; border-top: 0.5px solid var(--border); }
+  .user-chip { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: var(--radius-md); }
+  .avatar-circle { width: 32px; height: 32px; border-radius: 50%; background: var(--green-light); display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 600; color: var(--green); flex-shrink: 0; }
+  .main { flex: 1; overflow-y: auto; display: flex; flex-direction: column; }
+  .topbar { background: var(--bg-primary); border-bottom: 0.5px solid var(--border); padding: 14px 28px; display: flex; align-items: center; gap: 16px; flex-shrink: 0; position: sticky; top: 0; z-index: 10; }
+  .topbar-title { font-size: 16px; font-weight: 600; color: var(--text-primary); flex: 1; }
+  .topbar-sub { font-size: 12px; color: var(--text-tertiary); font-weight: 400; margin-left: 8px; }
+  .search-box { display: flex; align-items: center; gap: 8px; background: var(--bg-secondary); border: 0.5px solid var(--border); border-radius: var(--radius-md); padding: 7px 12px; font-size: 13px; color: var(--text-secondary); width: 200px; }
+  .btn-primary { background: var(--green); color: #fff; border: none; border-radius: var(--radius-md); padding: 8px 16px; font-size: 13px; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; font-weight: 600; transition: background 0.15s; }
+  .btn-primary:hover { background: var(--green-dark); }
+  .btn-ghost { background: none; border: 0.5px solid var(--border-md); border-radius: var(--radius-md); padding: 8px 14px; font-size: 13px; cursor: pointer; color: var(--text-secondary); display: inline-flex; align-items: center; gap: 6px; transition: background 0.15s; }
+  .btn-ghost:hover { background: var(--bg-secondary); }
+  .content { padding: 24px 28px; flex: 1; }
+  .tabs { display: flex; gap: 4px; margin-bottom: 24px; background: var(--bg-secondary); padding: 4px; border-radius: var(--radius-md); width: fit-content; }
+  .tab { padding: 7px 16px; border-radius: 6px; font-size: 13px; cursor: pointer; color: var(--text-secondary); border: none; background: none; transition: all 0.15s; }
+  .tab.active { background: var(--bg-primary); color: var(--text-primary); font-weight: 600; border: 0.5px solid var(--border); }
+  .metrics-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 24px; }
+  @media (max-width: 900px) { .metrics-grid { grid-template-columns: 1fr 1fr; } }
+  .metric-card { background: var(--bg-secondary); border-radius: var(--radius-md); padding: 16px; }
+  .metric-label { font-size: 12px; color: var(--text-tertiary); margin-bottom: 6px; }
+  .metric-value { font-size: 26px; font-weight: 600; color: var(--text-primary); }
+  .metric-delta { font-size: 11px; margin-top: 4px; }
+  .delta-up { color: var(--green); }
+  .delta-warn { color: var(--amber); }
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin-bottom: 18px; }
+  @media (max-width: 800px) { .grid-2 { grid-template-columns: 1fr; } }
+  .card { background: var(--bg-primary); border: 0.5px solid var(--border); border-radius: var(--radius-lg); padding: 20px; }
+  .card-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; }
+  .card-title { font-size: 14px; font-weight: 600; color: var(--text-primary); }
+  .card-action { font-size: 12px; color: var(--green); cursor: pointer; background: none; border: none; }
+  .proj-row { display: flex; align-items: center; gap: 12px; padding: 10px 0; border-bottom: 0.5px solid var(--border); }
+  .proj-row:last-child { border-bottom: none; }
+  .proj-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+  .proj-name { font-size: 13px; font-weight: 600; color: var(--text-primary); }
+  .proj-client { font-size: 11px; color: var(--text-tertiary); }
+  .progress-bar { height: 4px; background: var(--bg-secondary); border-radius: 2px; width: 80px; }
+  .progress-fill { height: 100%; border-radius: 2px; }
+  .progress-pct { font-size: 11px; color: var(--text-secondary); min-width: 28px; text-align: right; }
+  .status-badge { font-size: 11px; padding: 3px 8px; border-radius: var(--radius-md); font-weight: 600; white-space: nowrap; }
+  .s-ativo { background: var(--green-light); color: var(--green); }
+  .s-atencao { background: var(--amber-light); color: var(--amber); }
+  .s-novo { background: var(--blue-light); color: var(--blue); }
+  .s-concluido { background: var(--forest-light); color: var(--forest); }
+  .align-row { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; }
+  .align-label { font-size: 13px; color: var(--text-secondary); width: 140px; flex-shrink: 0; }
+  .align-bar { flex: 1; height: 6px; background: var(--bg-secondary); border-radius: 3px; }
+  .align-fill { height: 100%; border-radius: 3px; transition: width 0.5s ease; }
+  .align-val { font-size: 12px; color: var(--text-secondary); width: 36px; text-align: right; }
+  .activity-row { display: flex; gap: 12px; padding: 10px 0; border-bottom: 0.5px solid var(--border); }
+  .activity-row:last-child { border-bottom: none; }
+  .activity-icon { width: 32px; height: 32px; border-radius: 50%; display: flex; align-items: center; justify-content: center; flex-shrink: 0; font-size: 15px; }
+  .pane { display: none; }
+  .pane.active { display: block; }
+  .full-card { background: var(--bg-primary); border: 0.5px solid var(--border); border-radius: var(--radius-lg); padding: 20px; margin-bottom: 18px; }
+  table.t { width: 100%; border-collapse: collapse; }
+  table.t th { font-size: 11px; color: var(--text-tertiary); text-align: left; padding: 0 12px 10px; font-weight: 500; border-bottom: 0.5px solid var(--border); }
+  table.t td { font-size: 13px; padding: 11px 12px; border-bottom: 0.5px solid var(--border); vertical-align: middle; }
+  table.t tr:last-child td { border-bottom: none; }
+  table.t tr:hover td { background: var(--bg-tertiary); }
+  .client-av { width: 28px; height: 28px; border-radius: var(--radius-md); display: flex; align-items: center; justify-content: center; font-size: 10px; font-weight: 600; flex-shrink: 0; }
+  .legend-row { display: flex; gap: 16px; margin-bottom: 14px; flex-wrap: wrap; }
+  .legend-item { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--text-secondary); }
+  .legend-sq { width: 10px; height: 10px; border-radius: 2px; }
+  .form-group { margin-bottom: 20px; }
+  .form-label { font-size: 13px; font-weight: 600; color: var(--text-primary); margin-bottom: 5px; display: block; }
+  .form-sub { font-size: 12px; color: var(--text-tertiary); margin-bottom: 8px; display: block; }
+  .form-input { width: 100%; padding: 9px 12px; font-size: 13px; border: 0.5px solid var(--border-md); border-radius: var(--radius-md); background: var(--bg-primary); color: var(--text-primary); font-family: inherit; }
+  .form-input:focus { outline: none; border-color: var(--green); }
+  .rating-group { display: flex; gap: 8px; flex-wrap: wrap; }
+  .rating-btn { padding: 8px 14px; border: 0.5px solid var(--border-md); border-radius: var(--radius-md); background: none; cursor: pointer; font-size: 13px; color: var(--text-secondary); transition: all 0.15s; font-family: inherit; }
+  .rating-btn:hover { background: var(--bg-secondary); }
+  .rating-btn.selected { background: var(--green-light); border-color: var(--green); color: var(--green); font-weight: 600; }
+  .form-textarea { width: 100%; padding: 10px 12px; font-size: 13px; border: 0.5px solid var(--border-md); border-radius: var(--radius-md); background: var(--bg-primary); color: var(--text-primary); resize: vertical; min-height: 80px; font-family: inherit; }
+  .form-textarea:focus { outline: none; border-color: var(--green); }
+  .section-divider { font-size: 12px; font-weight: 600; color: var(--text-tertiary); text-transform: uppercase; letter-spacing: 0.6px; margin: 24px 0 16px; padding-bottom: 8px; border-bottom: 0.5px solid var(--border); }
+  .success-msg { background: var(--green-light); border: 0.5px solid #5DCAA5; border-radius: var(--radius-lg); padding: 24px; text-align: center; display: none; margin-top: 16px; }
+  .score-display-big { text-align: center; padding: 12px 0; }
+  select.form-input { cursor: pointer; }
+</style>
+</head>
+<body>
+<div class="layout">
+  <div class="sidebar">
+    <div class="logo-area">
+      <div class="logo-name"><span class="logo-dot"></span>Entrementes HB</div>
+      <div class="logo-sub">Comunicação & Relações Públicas</div>
+    </div>
+    <div class="nav-section">
+      <div class="nav-label">Principal</div>
+      <button class="nav-item active" onclick="goTab(this,0)"><i class="ti ti-layout-dashboard"></i> Visão geral</button>
+      <button class="nav-item" onclick="goTab(this,1)"><i class="ti ti-briefcase"></i> Projetos <span class="nav-badge">8</span></button>
+      <button class="nav-item" onclick="goTab(this,2)"><i class="ti ti-building"></i> Clientes</button>
+      <button class="nav-item" onclick="goTab(this,3)"><i class="ti ti-chart-line"></i> Evolução</button>
+      <button class="nav-item" onclick="goTab(this,4)"><i class="ti ti-clipboard-check"></i> Diagnóstico</button>
+    </div>
+    <div class="nav-section">
+      <div class="nav-label">Ferramentas</div>
+      <button class="nav-item"><i class="ti ti-file-analytics"></i> Relatórios</button>
+      <button class="nav-item"><i class="ti ti-calendar"></i> Agenda</button>
+      <button class="nav-item"><i class="ti ti-message-dots"></i> Comunicados</button>
+    </div>
+    <div class="sidebar-footer">
+      <div class="user-chip">
+        <div class="avatar-circle">HB</div>
+        <div>
+          <div style="font-size:13px;font-weight:600;color:var(--text-primary)">Entrementes HB</div>
+          <div style="font-size:11px;color:var(--text-tertiary)">Administrador</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="main">
+    <div class="topbar">
+      <div class="topbar-title" id="topbar-title">Visão geral <span class="topbar-sub">Maio 2026</span></div>
+      <div class="search-box"><i class="ti ti-search"></i> Buscar projeto ou cliente...</div>
+      <button class="btn-primary"><i class="ti ti-plus"></i> Novo</button>
+    </div>
+    <div class="content">
+      <div class="tabs">
+        <button class="tab active" onclick="switchTab(this,0)">Resumo</button>
+        <button class="tab" onclick="switchTab(this,1)">Projetos</button>
+        <button class="tab" onclick="switchTab(this,2)">Clientes</button>
+        <button class="tab" onclick="switchTab(this,3)">Evolução</button>
+        <button class="tab" onclick="switchTab(this,4)">Diagnóstico</button>
+      </div>
+
+      <!-- RESUMO -->
+      <div id="pane-0" class="pane active">
+        <div class="metrics-grid">
+          <div class="metric-card"><div class="metric-label">Projetos ativos</div><div class="metric-value">8</div><div class="metric-delta delta-up"><i class="ti ti-arrow-up"></i> 2 novos este mês</div></div>
+          <div class="metric-card"><div class="metric-label">Clientes</div><div class="metric-value">14</div><div class="metric-delta delta-up"><i class="ti ti-arrow-up"></i> +3 em negociação</div></div>
+          <div class="metric-card"><div class="metric-label">Score médio alinhamento</div><div class="metric-value">78%</div><div class="metric-delta delta-warn"><i class="ti ti-target"></i> Meta: 90%</div></div>
+          <div class="metric-card"><div class="metric-label">Entregas no prazo</div><div class="metric-value">91%</div><div class="metric-delta delta-up"><i class="ti ti-circle-check"></i> Acima da meta</div></div>
+        </div>
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-header"><span class="card-title">Projetos em andamento</span></div>
+            <div class="proj-row"><div class="proj-dot" style="background:#0F6E56"></div><div style="flex:1"><div class="proj-name">Rebranding Comunicação</div><div class="proj-client">TechVida S.A.</div></div><div class="progress-bar"><div class="progress-fill" style="width:72%;background:#0F6E56"></div></div><div class="progress-pct">72%</div><span class="status-badge s-ativo">Ativo</span></div>
+            <div class="proj-row"><div class="proj-dot" style="background:#BA7517"></div><div style="flex:1"><div class="proj-name">Integração de Setores</div><div class="proj-client">Grupo Nórdico</div></div><div class="progress-bar"><div class="progress-fill" style="width:45%;background:#BA7517"></div></div><div class="progress-pct">45%</div><span class="status-badge s-atencao">Atenção</span></div>
+            <div class="proj-row"><div class="proj-dot" style="background:#185FA5"></div><div style="flex:1"><div class="proj-name">Plano de RP Anual</div><div class="proj-client">Construtora Urbana</div></div><div class="progress-bar"><div class="progress-fill" style="width:20%;background:#185FA5"></div></div><div class="progress-pct">20%</div><span class="status-badge s-novo">Novo</span></div>
+            <div class="proj-row"><div class="proj-dot" style="background:#3B6D11"></div><div style="flex:1"><div class="proj-name">Diagnóstico Interno</div><div class="proj-client">Saúde Total Ltda.</div></div><div class="progress-bar"><div class="progress-fill" style="width:100%;background:#3B6D11"></div></div><div class="progress-pct">100%</div><span class="status-badge s-concluido">Concluído</span></div>
+          </div>
+          <div class="card">
+            <div class="card-header"><span class="card-title">Indicadores de alinhamento</span></div>
+            <div class="align-row"><div class="align-label">Comunicação interna</div><div class="align-bar"><div class="align-fill" style="width:82%;background:#0F6E56"></div></div><div class="align-val">82%</div></div>
+            <div class="align-row"><div class="align-label">Alinhamento setorial</div><div class="align-bar"><div class="align-fill" style="width:74%;background:#0F6E56"></div></div><div class="align-val">74%</div></div>
+            <div class="align-row"><div class="align-label">Fluxo de informação</div><div class="align-bar"><div class="align-fill" style="width:68%;background:#BA7517"></div></div><div class="align-val">68%</div></div>
+            <div class="align-row"><div class="align-label">Proximidade liderança</div><div class="align-bar"><div class="align-fill" style="width:91%;background:#0F6E56"></div></div><div class="align-val">91%</div></div>
+            <div class="align-row"><div class="align-label">Assertividade</div><div class="align-bar"><div class="align-fill" style="width:77%;background:#0F6E56"></div></div><div class="align-val">77%</div></div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-header"><span class="card-title">Atividade recente</span></div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:0">
+            <div class="activity-row"><div class="activity-icon" style="background:#E1F5EE;color:#0F6E56"><i class="ti ti-file-check"></i></div><div><div style="font-size:13px">Diagnóstico Interno entregue — Saúde Total</div><div style="font-size:11px;color:var(--text-tertiary);margin-top:2px">Hoje, 09:14</div></div></div>
+            <div class="activity-row"><div class="activity-icon" style="background:#E6F1FB;color:#185FA5"><i class="ti ti-user-plus"></i></div><div><div style="font-size:13px">Novo cliente — Construtora Urbana</div><div style="font-size:11px;color:var(--text-tertiary);margin-top:2px">Ontem, 15:30</div></div></div>
+            <div class="activity-row" style="border-bottom:none"><div class="activity-icon" style="background:#FAEEDA;color:#854F0B"><i class="ti ti-alert-triangle"></i></div><div><div style="font-size:13px">Alerta: alinhamento — Grupo Nórdico</div><div style="font-size:11px;color:var(--text-tertiary);margin-top:2px">22 mai, 11:00</div></div></div>
+            <div class="activity-row" style="border-bottom:none"><div class="activity-icon" style="background:#E1F5EE;color:#0F6E56"><i class="ti ti-message-dots"></i></div><div><div style="font-size:13px">Relatório mensal enviado — TechVida</div><div style="font-size:11px;color:var(--text-tertiary);margin-top:2px">20 mai, 16:45</div></div></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- PROJETOS -->
+      <div id="pane-1" class="pane">
+        <div class="full-card">
+          <div class="card-header"><span class="card-title">Todos os projetos</span><button class="btn-primary"><i class="ti ti-plus"></i> Novo projeto</button></div>
+          <table class="t">
+            <thead><tr><th>Projeto</th><th>Cliente</th><th>Responsável</th><th>Prazo</th><th>Progresso</th><th>Status</th></tr></thead>
+            <tbody>
+              <tr><td style="font-weight:600">Rebranding Comunicação</td><td style="color:var(--text-secondary)">TechVida S.A.</td><td style="color:var(--text-secondary)">Ana Lima</td><td style="color:var(--text-secondary)">30 jun 2026</td><td><div style="display:flex;align-items:center;gap:8px"><div class="progress-bar" style="width:60px"><div class="progress-fill" style="width:72%;background:#0F6E56"></div></div><span style="font-size:11px;color:var(--text-secondary)">72%</span></div></td><td><span class="status-badge s-ativo">Ativo</span></td></tr>
+              <tr><td style="font-weight:600">Integração de Setores</td><td style="color:var(--text-secondary)">Grupo Nórdico</td><td style="color:var(--text-secondary)">Carlos Mendes</td><td style="color:var(--text-secondary)">15 jul 2026</td><td><div style="display:flex;align-items:center;gap:8px"><div class="progress-bar" style="width:60px"><div class="progress-fill" style="width:45%;background:#BA7517"></div></div><span style="font-size:11px;color:var(--text-secondary)">45%</span></div></td><td><span class="status-badge s-atencao">Atenção</span></td></tr>
+              <tr><td style="font-weight:600">Plano de RP Anual</td><td style="color:var(--text-secondary)">Construtora Urbana</td><td style="color:var(--text-secondary)">Fernanda Costa</td><td style="color:var(--text-secondary)">10 ago 2026</td><td><div style="display:flex;align-items:center;gap:8px"><div class="progress-bar" style="width:60px"><div class="progress-fill" style="width:20%;background:#185FA5"></div></div><span style="font-size:11px;color:var(--text-secondary)">20%</span></div></td><td><span class="status-badge s-novo">Novo</span></td></tr>
+              <tr><td style="font-weight:600">Diagnóstico Interno</td><td style="color:var(--text-secondary)">Saúde Total Ltda.</td><td style="color:var(--text-secondary)">Ana Lima</td><td style="color:var(--text-secondary)">24 mai 2026</td><td><div style="display:flex;align-items:center;gap:8px"><div class="progress-bar" style="width:60px"><div class="progress-fill" style="width:100%;background:#3B6D11"></div></div><span style="font-size:11px;color:var(--text-secondary)">100%</span></div></td><td><span class="status-badge s-concluido">Concluído</span></td></tr>
+              <tr><td style="font-weight:600">Gestão de Crise</td><td style="color:var(--text-secondary)">Banco Meridional</td><td style="color:var(--text-secondary)">Carlos Mendes</td><td style="color:var(--text-secondary)">05 jun 2026</td><td><div style="display:flex;align-items:center;gap:8px"><div class="progress-bar" style="width:60px"><div class="progress-fill" style="width:88%;background:#0F6E56"></div></div><span style="font-size:11px;color:var(--text-secondary)">88%</span></div></td><td><span class="status-badge s-ativo">Ativo</span></td></tr>
+              <tr><td style="font-weight:600">Workshop de Liderança</td><td style="color:var(--text-secondary)">Varejo Express</td><td style="color:var(--text-secondary)">Fernanda Costa</td><td style="color:var(--text-secondary)">18 jun 2026</td><td><div style="display:flex;align-items:center;gap:8px"><div class="progress-bar" style="width:60px"><div class="progress-fill" style="width:55%;background:#0F6E56"></div></div><span style="font-size:11px;color:var(--text-secondary)">55%</span></div></td><td><span class="status-badge s-ativo">Ativo</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- CLIENTES -->
+      <div id="pane-2" class="pane">
+        <div class="full-card">
+          <div class="card-header"><span class="card-title">Carteira de clientes</span><button class="btn-primary"><i class="ti ti-plus"></i> Novo cliente</button></div>
+          <table class="t">
+            <thead><tr><th>Empresa</th><th>Setor</th><th>Projetos</th><th>Score alinhamento</th><th>Fase</th></tr></thead>
+            <tbody>
+              <tr><td><div style="display:flex;align-items:center;gap:10px"><div class="client-av" style="background:#E1F5EE;color:#0F6E56">TV</div><span style="font-weight:600">TechVida S.A.</span></div></td><td style="color:var(--text-secondary)">Tecnologia</td><td style="color:var(--text-secondary)">2</td><td><span style="color:#0F6E56;font-weight:600">82%</span></td><td><span class="status-badge s-ativo">Ativo</span></td></tr>
+              <tr><td><div style="display:flex;align-items:center;gap:10px"><div class="client-av" style="background:#FAEEDA;color:#854F0B">GN</div><span style="font-weight:600">Grupo Nórdico</span></div></td><td style="color:var(--text-secondary)">Indústria</td><td style="color:var(--text-secondary)">1</td><td><span style="color:#BA7517;font-weight:600">61%</span></td><td><span class="status-badge s-atencao">Atenção</span></td></tr>
+              <tr><td><div style="display:flex;align-items:center;gap:10px"><div class="client-av" style="background:#E6F1FB;color:#185FA5">CU</div><span style="font-weight:600">Construtora Urbana</span></div></td><td style="color:var(--text-secondary)">Construção</td><td style="color:var(--text-secondary)">1</td><td><span style="color:#0F6E56;font-weight:600">78%</span></td><td><span class="status-badge s-novo">Novo</span></td></tr>
+              <tr><td><div style="display:flex;align-items:center;gap:10px"><div class="client-av" style="background:#E1F5EE;color:#085041">ST</div><span style="font-weight:600">Saúde Total Ltda.</span></div></td><td style="color:var(--text-secondary)">Saúde</td><td style="color:var(--text-secondary)">1</td><td><span style="color:#0F6E56;font-weight:600">91%</span></td><td><span class="status-badge s-concluido">Concluído</span></td></tr>
+              <tr><td><div style="display:flex;align-items:center;gap:10px"><div class="client-av" style="background:#EAF3DE;color:#3B6D11">BM</div><span style="font-weight:600">Banco Meridional</span></div></td><td style="color:var(--text-secondary)">Financeiro</td><td style="color:var(--text-secondary)">1</td><td><span style="color:#0F6E56;font-weight:600">85%</span></td><td><span class="status-badge s-ativo">Ativo</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- EVOLUÇÃO -->
+      <div id="pane-3" class="pane">
+        <div class="full-card">
+          <div class="card-header">
+            <span class="card-title">Evolução dos scores de alinhamento</span>
+            <select id="client-select" class="form-input" style="width:auto;font-size:13px;padding:6px 10px" onchange="updateChart()">
+              <option value="all">Todos os clientes (média)</option>
+              <option value="tv">TechVida S.A.</option>
+              <option value="gn">Grupo Nórdico</option>
+              <option value="st">Saúde Total Ltda.</option>
+              <option value="bm">Banco Meridional</option>
+            </select>
+          </div>
+          <div class="legend-row" id="chart-legend"></div>
+          <div style="position:relative;width:100%;height:300px">
+            <canvas id="evolutionChart" role="img" aria-label="Gráfico de linha mostrando evolução dos scores de alinhamento por cliente ao longo de 6 meses">Scores de alinhamento: evolução de Dez 2025 a Mai 2026.</canvas>
+          </div>
+        </div>
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-header"><span class="card-title">Maior evolução — últimos 6 meses</span></div>
+            <div class="align-row"><div class="align-label">Saúde Total Ltda.</div><div class="align-bar"><div class="align-fill" style="width:91%;background:#0F6E56"></div></div><div class="align-val" style="color:#0F6E56;font-weight:600">+24pts</div></div>
+            <div class="align-row"><div class="align-label">TechVida S.A.</div><div class="align-bar"><div class="align-fill" style="width:82%;background:#0F6E56"></div></div><div class="align-val" style="color:#0F6E56;font-weight:600">+18pts</div></div>
+            <div class="align-row" style="margin-bottom:0"><div class="align-label">Banco Meridional</div><div class="align-bar"><div class="align-fill" style="width:85%;background:#0F6E56"></div></div><div class="align-val" style="color:#0F6E56;font-weight:600">+12pts</div></div>
+          </div>
+          <div class="card">
+            <div class="card-header"><span class="card-title">Prioridade de atuação</span></div>
+            <div class="align-row"><div class="align-label" style="color:#A32D2D">Grupo Nórdico</div><div class="align-bar"><div class="align-fill" style="width:61%;background:#E24B4A"></div></div><div class="align-val" style="color:#A32D2D;font-weight:600">61%</div></div>
+            <div class="align-row" style="margin-bottom:0"><div class="align-label">Construtora Urbana</div><div class="align-bar"><div class="align-fill" style="width:78%;background:#BA7517"></div></div><div class="align-val" style="color:#BA7517;font-weight:600">78%</div></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- DIAGNÓSTICO -->
+      <div id="pane-4" class="pane">
+        <div class="grid-2" style="align-items:start">
+          <div class="full-card" style="margin-bottom:0">
+            <div class="card-header"><span class="card-title">Formulário de diagnóstico</span><span style="font-size:11px;color:var(--text-tertiary);background:var(--bg-secondary);padding:3px 8px;border-radius:var(--radius-md)">Versão cliente</span></div>
+            <p style="font-size:13px;color:var(--text-secondary);margin-bottom:20px;line-height:1.6">Preencha abaixo para gerar seu diagnóstico de comunicação e alinhamento organizacional.</p>
+            <div class="form-group">
+              <label class="form-label">Empresa</label>
+              <input class="form-input" type="text" id="diag-empresa" placeholder="Nome da sua empresa">
+            </div>
+            <div class="form-group">
+              <label class="form-label">Setor</label>
+              <select class="form-input" id="diag-setor">
+                <option value="">Selecione o setor</option>
+                <option>Tecnologia</option><option>Indústria</option><option>Varejo</option><option>Saúde</option><option>Financeiro</option><option>Construção</option><option>Outro</option>
+              </select>
+            </div>
+            <div class="section-divider">Avalie de 1 (muito ruim) a 5 (excelente)</div>
+            <div class="form-group">
+              <label class="form-label">Comunicação interna</label>
+              <span class="form-sub">As informações circulam bem entre os setores?</span>
+              <div class="rating-group" id="r1">
+                <button class="rating-btn" onclick="rate('r1',1,this)">1 — Muito ruim</button>
+                <button class="rating-btn" onclick="rate('r1',2,this)">2 — Ruim</button>
+                <button class="rating-btn" onclick="rate('r1',3,this)">3 — Regular</button>
+                <button class="rating-btn" onclick="rate('r1',4,this)">4 — Bom</button>
+                <button class="rating-btn" onclick="rate('r1',5,this)">5 — Excelente</button>
+              </div>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Alinhamento setorial</label>
+              <span class="form-sub">Os setores trabalham com objetivos comuns e clareza de papéis?</span>
+              <div class="rating-group" id="r2"><button class="rating-btn" onclick="rate('r2',1,this)">1</button><button class="rating-btn" onclick="rate('r2',2,this)">2</button><button class="rating-btn" onclick="rate('r2',3,this)">3</button><button class="rating-btn" onclick="rate('r2',4,this)">4</button><button class="rating-btn" onclick="rate('r2',5,this)">5</button></div>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Fluxo de informação</label>
+              <span class="form-sub">As decisões chegam a tempo e sem ruídos?</span>
+              <div class="rating-group" id="r3"><button class="rating-btn" onclick="rate('r3',1,this)">1</button><button class="rating-btn" onclick="rate('r3',2,this)">2</button><button class="rating-btn" onclick="rate('r3',3,this)">3</button><button class="rating-btn" onclick="rate('r3',4,this)">4</button><button class="rating-btn" onclick="rate('r3',5,this)">5</button></div>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Proximidade da liderança</label>
+              <span class="form-sub">A liderança está acessível e presente para as equipes?</span>
+              <div class="rating-group" id="r4"><button class="rating-btn" onclick="rate('r4',1,this)">1</button><button class="rating-btn" onclick="rate('r4',2,this)">2</button><button class="rating-btn" onclick="rate('r4',3,this)">3</button><button class="rating-btn" onclick="rate('r4',4,this)">4</button><button class="rating-btn" onclick="rate('r4',5,this)">5</button></div>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Assertividade das mensagens</label>
+              <span class="form-sub">As comunicações são claras, objetivas e no momento certo?</span>
+              <div class="rating-group" id="r5"><button class="rating-btn" onclick="rate('r5',1,this)">1</button><button class="rating-btn" onclick="rate('r5',2,this)">2</button><button class="rating-btn" onclick="rate('r5',3,this)">3</button><button class="rating-btn" onclick="rate('r5',4,this)">4</button><button class="rating-btn" onclick="rate('r5',5,this)">5</button></div>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Observações (opcional)</label>
+              <textarea class="form-textarea" id="diag-obs" placeholder="Descreva os principais desafios de comunicação da sua empresa..."></textarea>
+            </div>
+            <button class="btn-primary" style="width:100%;justify-content:center" onclick="submitDiag()"><i class="ti ti-chart-radar"></i> Gerar diagnóstico</button>
+            <div class="success-msg" id="success-msg">
+              <i class="ti ti-circle-check" style="font-size:32px;color:#0F6E56;display:block;margin-bottom:8px"></i>
+              <div style="font-size:15px;font-weight:600;color:#0F6E56;margin-bottom:6px">Diagnóstico enviado!</div>
+              <div style="font-size:13px;color:var(--text-secondary)">A equipe Entrementes HB irá analisar e retornar em até 24h com seu relatório personalizado.</div>
+            </div>
+          </div>
+          <div>
+            <div class="card" style="margin-bottom:18px">
+              <div class="card-header"><span class="card-title">Prévia do seu score</span></div>
+              <div class="score-display-big">
+                <div style="font-size:48px;font-weight:700;color:var(--text-tertiary)" id="score-num">—</div>
+                <div style="font-size:12px;color:var(--text-tertiary);margin-top:4px" id="score-label">Preencha o formulário ao lado</div>
+              </div>
+              <div id="score-bars" style="display:none;margin-top:12px">
+                <div class="align-row"><div class="align-label" style="width:110px;font-size:12px">Comunicação</div><div class="align-bar"><div class="align-fill" id="bar-r1" style="width:0%;background:#0F6E56"></div></div><div class="align-val" id="val-r1">—</div></div>
+                <div class="align-row"><div class="align-label" style="width:110px;font-size:12px">Alinhamento</div><div class="align-bar"><div class="align-fill" id="bar-r2" style="width:0%;background:#0F6E56"></div></div><div class="align-val" id="val-r2">—</div></div>
+                <div class="align-row"><div class="align-label" style="width:110px;font-size:12px">Fluxo info.</div><div class="align-bar"><div class="align-fill" id="bar-r3" style="width:0%;background:#0F6E56"></div></div><div class="align-val" id="val-r3">—</div></div>
+                <div class="align-row"><div class="align-label" style="width:110px;font-size:12px">Liderança</div><div class="align-bar"><div class="align-fill" id="bar-r4" style="width:0%;background:#0F6E56"></div></div><div class="align-val" id="val-r4">—</div></div>
+                <div class="align-row" style="margin-bottom:0"><div class="align-label" style="width:110px;font-size:12px">Assertividade</div><div class="align-bar"><div class="align-fill" id="bar-r5" style="width:0%;background:#0F6E56"></div></div><div class="align-val" id="val-r5">—</div></div>
+              </div>
+            </div>
+            <div class="card">
+              <div class="card-header"><span class="card-title">O que o diagnóstico revela</span></div>
+              <div style="font-size:13px;color:var(--text-secondary);line-height:1.7">
+                <div style="display:flex;gap:10px;margin-bottom:12px"><i class="ti ti-circle-check" style="color:#0F6E56;flex-shrink:0;margin-top:2px"></i><span>Mapeamento dos gaps de comunicação entre setores</span></div>
+                <div style="display:flex;gap:10px;margin-bottom:12px"><i class="ti ti-circle-check" style="color:#0F6E56;flex-shrink:0;margin-top:2px"></i><span>Score personalizado em 5 dimensões estratégicas</span></div>
+                <div style="display:flex;gap:10px;margin-bottom:12px"><i class="ti ti-circle-check" style="color:#0F6E56;flex-shrink:0;margin-top:2px"></i><span>Recomendações práticas e priorizadas</span></div>
+                <div style="display:flex;gap:10px"><i class="ti ti-circle-check" style="color:#0F6E56;flex-shrink:0;margin-top:2px"></i><span>Baseline para acompanhar evolução ao longo do tempo</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script>
+const allTabs = document.querySelectorAll('.tab');
+const allPanes = document.querySelectorAll('.pane');
+const allNavs = document.querySelectorAll('.nav-item');
+const titles = ['Visão geral','Projetos','Clientes','Evolução dos scores','Diagnóstico do cliente'];
+
+function switchTab(el, idx) {
+  allTabs.forEach(t => t.classList.remove('active'));
+  allPanes.forEach(p => p.classList.remove('active'));
+  el.classList.add('active');
+  allPanes[idx].classList.add('active');
+  document.getElementById('topbar-title').innerHTML = titles[idx] + (idx===0 ? ' <span class="topbar-sub">Maio 2026</span>' : '');
+  if (idx === 3) setTimeout(initChart, 60);
+}
+
+function goTab(navEl, idx) {
+  allNavs.forEach(n => n.classList.remove('active'));
+  navEl.classList.add('active');
+  switchTab(allTabs[idx], idx);
+}
+
+const chartData = {
+  all: null,
+  tv:  { label: 'TechVida S.A.', data: [64,68,72,74,79,82], color: '#185FA5' },
+  gn:  { label: 'Grupo Nórdico', data: [45,48,50,55,58,61], color: '#BA7517' },
+  st:  { label: 'Saúde Total', data: [67,72,78,84,88,91], color: '#3B6D11' },
+  bm:  { label: 'Banco Meridional', data: [73,75,77,80,83,85], color: '#534AB7' }
+};
+const months = ['Dez 25','Jan 26','Fev 26','Mar 26','Abr 26','Mai 26'];
+let myChart = null;
+
+function buildLegend(key) {
+  const leg = document.getElementById('chart-legend');
+  const keys = key === 'all' ? ['tv','gn','st','bm'] : [key];
+  leg.innerHTML = keys.map(k => `<span class="legend-item"><span class="legend-sq" style="background:${chartData[k].color}"></span>${chartData[k].label}</span>`).join('') +
+    `<span class="legend-item" style="margin-left:auto"><span style="display:inline-block;width:20px;height:2px;border-top:2px dashed #B4B2A9;margin-right:4px;vertical-align:middle"></span>Meta 90%</span>`;
+}
+
+function initChart() {
+  if (myChart) { myChart.destroy(); myChart = null; }
+  const key = document.getElementById('client-select').value;
+  buildLegend(key);
+  const keys = key === 'all' ? ['tv','gn','st','bm'] : [key];
+  const datasets = keys.map(k => ({
+    label: chartData[k].label, data: chartData[k].data,
+    borderColor: chartData[k].color, backgroundColor: chartData[k].color + '18',
+    fill: true, tension: 0.4, pointRadius: 4, pointHoverRadius: 6, borderWidth: 2
+  }));
+  datasets.push({ label: 'Meta 90%', data: [90,90,90,90,90,90], borderColor: '#B4B2A9', borderDash: [6,4], borderWidth: 1.5, pointRadius: 0, fill: false });
+  myChart = new Chart(document.getElementById('evolutionChart'), {
+    type: 'line',
+    data: { labels: months, datasets },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: { legend: { display: false }, tooltip: { mode: 'index', intersect: false } },
+      scales: {
+        y: { min: 40, max: 100, ticks: { callback: v => v + '%', font: { size: 11 }, color: '#888780' }, grid: { color: 'rgba(128,128,128,0.1)' } },
+        x: { ticks: { font: { size: 11 }, color: '#888780' }, grid: { display: false } }
+      }
+    }
+  });
+}
+function updateChart() { initChart(); }
+
+const ratings = { r1: 0, r2: 0, r3: 0, r4: 0, r5: 0 };
+function rate(g, val, btn) {
+  document.querySelectorAll('#' + g + ' .rating-btn').forEach(b => b.classList.remove('selected'));
+  btn.classList.add('selected');
+  ratings[g] = val;
+  updateScorePreview();
+}
+function updateScorePreview() {
+  const vals = Object.values(ratings).filter(v => v > 0);
+  if (!vals.length) return;
+  const avg = Math.round(vals.reduce((a,b) => a+b,0) / vals.length * 20);
+  const numEl = document.getElementById('score-num');
+  numEl.textContent = avg + '%';
+  numEl.style.color = avg >= 80 ? '#0F6E56' : avg >= 60 ? '#BA7517' : '#A32D2D';
+  document.getElementById('score-label').textContent = avg >= 80 ? 'Bom alinhamento' : avg >= 60 ? 'Em desenvolvimento' : 'Alinhamento crítico';
+  document.getElementById('score-bars').style.display = 'block';
+  ['r1','r2','r3','r4','r5'].forEach(r => {
+    const pct = ratings[r] * 20;
+    document.getElementById('bar-' + r).style.width = pct + '%';
+    document.getElementById('bar-' + r).style.background = pct >= 80 ? '#0F6E56' : pct >= 60 ? '#BA7517' : '#E24B4A';
+    document.getElementById('val-' + r).textContent = ratings[r] ? pct + '%' : '—';
+  });
+}
+function submitDiag() {
+  if (!document.getElementById('diag-empresa').value.trim()) { document.getElementById('diag-empresa').focus(); return; }
+  if (Object.values(ratings).filter(v => v > 0).length < 3) { alert('Avalie ao menos 3 dimensões para continuar.'); return; }
+  document.getElementById('success-msg').style.display = 'block';
+  document.getElementById('success-msg').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+}
+</script>
+</body>
+</html>
